@@ -1,3 +1,6 @@
 node_modules
 coverage/*
 .env
+*.mp4
+/samples/*.json
+.DS_Store

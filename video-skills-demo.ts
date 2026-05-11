@@ -11,7 +11,8 @@ const client = new VlmRun({
   baseURL: process.env.BASE_URL ?? "https://api.vlm.run/v1",
 });
 
-const LOCAL_VIDEO_PATH = path.join(__dirname, "demo_video.mp4");
+// const LOCAL_VIDEO_PATH = path.join(__dirname, "demo_video.mp4");
+const LOCAL_VIDEO_PATH = path.join(__dirname, "samples/sample_3.mp4");
 
 const SKILL_NAME = "Video-UI-transcription";
 
@@ -26,9 +27,9 @@ function log(label: string, value: unknown): void {
   console.log(JSON.stringify(value, null, 2));
 }
 
-// ─── Step 2b: Get a specific skill by name ────────────────────────────────────
+// ─── Step 1: Get a specific skill by name ────────────────────────────────────
 
-section("Step 2b — Get the newly created skill by name");
+section("Step 1 — Get the skill by name");
 
 const fetchedSkill: SkillInfo = await client.skills.get({
   name: SKILL_NAME,
@@ -42,9 +43,9 @@ log("Fetched skill", {
   status: fetchedSkill.status,
 });
 
-// ─── Step 3a: Upload video file ───────────────────────────────────────────────
+// ─── Step 2: Upload video file ───────────────────────────────────────────────
 
-section("Step 3a — Upload video file");
+section("Step 2 — Upload video file");
 console.log(`Uploading: ${LOCAL_VIDEO_PATH}`);
 
 const uploadedFile: FileResponse = await client.files.upload({
@@ -59,9 +60,9 @@ log("Uploaded file", {
   purpose: uploadedFile.purpose,
 });
 
-// ─── Step 3b: Run video.generate() with the skill attached ───────────────────
+// ─── Step 3: Run video.generate() with the skill attached ───────────────────
 
-section("Step 3b — Run video.generate() with the skill attached");
+section("Step 3 — Run video.generate() with the skill attached");
 console.log(`File ID : ${uploadedFile.id}`);
 console.log(
   `Skill   : ${fetchedSkill.name}  (version: ${fetchedSkill.skill_version ?? "latest"})`,
@@ -71,7 +72,7 @@ console.log("Submitting batch prediction …");
 const prediction: PredictionResponse = await client.video.generate({
   fileId: uploadedFile.id,
   model: "vlm-1",
-  domain: "video.transcription",
+  // domain: "video.transcription",
   batch: true,
   config: {
     skills: [
@@ -81,10 +82,6 @@ const prediction: PredictionResponse = await client.video.generate({
       },
     ],
   },
-  metadata: {
-    environment: "dev",
-    allowTraining: false,
-  },
 });
 
 log("Prediction submitted", {
@@ -93,9 +90,9 @@ log("Prediction submitted", {
   created_at: prediction.created_at,
 });
 
-// ─── Step 3c: Wait for prediction to complete ────────────────────────────────
+// ─── Step 4: Wait for prediction to complete ────────────────────────────────
 
-section("Step 3c — Wait for prediction to complete");
+section("Step 4 — Wait for prediction to complete");
 console.log(`Waiting for prediction ${prediction.id} …`);
 
 const completed: PredictionResponse = await client.predictions.wait(
